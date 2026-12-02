@@ -1,0 +1,60 @@
+/* =========================================================
+   mobile.css — поправки для Android-приложения (класс .is-native
+   ставит js/native.js). На сайте не подключается.
+   ========================================================= */
+
+/* Отступы системных панелей: Capacitor передаёт их как CSS-переменные,
+   а env() используется как запасной вариант для новых WebView. */
+.is-native {
+  --sa-top: var(--safe-area-inset-top, env(safe-area-inset-top, 0px));
+  --sa-right: var(--safe-area-inset-right, env(safe-area-inset-right, 0px));
+  --sa-bottom: var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px));
+  --sa-left: var(--safe-area-inset-left, env(safe-area-inset-left, 0px));
+}
+
+.is-native body {
+  /* без «резинового» оверскролла и синей подсветки касаний */
+  overscroll-behavior-y: none;
+  -webkit-tap-highlight-color: transparent;
+  padding-bottom: var(--sa-bottom);
+}
+.is-native body::before { height: var(--sa-top); }
+.is-native .topbar { top: var(--sa-top); }
+.is-native .topbar__inner {
+  padding-left: max(16px, var(--sa-left));
+  padding-right: max(16px, var(--sa-right));
+}
+
+/* кнопки и меню не выделяются как текст при долгом нажатии */
+.is-native button,
+.is-native .nav a,
+.is-native .btn,
+.is-native .icon-btn,
+.is-native .brand { -webkit-user-select: none; user-select: none; }
+
+/* минимальная область касания 44px */
+.is-native .icon-btn { min-width: 44px; min-height: 44px; }
+.is-native .nav a { padding: 10px 12px; }
+
+.is-native .toasts { bottom: calc(16px + var(--sa-bottom)); }
+
+/* ---------- Модальное окно как «нижний лист» на телефоне ---------- */
+@media (max-width: 720px) {
+  .is-native .modal {
+    place-items: end stretch;
+    padding: var(--sa-top) 0 0;
+  }
+  .is-native .modal__card {
+    width: 100%;
+    max-height: calc(100% - 24px);
+    border-radius: 20px 20px 0 0;
+    border-bottom: 0;
+    padding: 12px 20px calc(20px + var(--sa-bottom));
+    transform: translateY(24px);
+  }
+  .is-native .modal__card::before {
+    content: ""; justify-self: center;
+    width: 40px; height: 4px; border-radius: 99px; background: var(--surface-3);
+  }
+  .is-native .modal__actions .btn { flex: 1; min-height: 46px; }
+}

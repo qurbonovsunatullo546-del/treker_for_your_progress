@@ -789,7 +789,7 @@
       </div>
       <div class="modal__actions">
         <button type="button" class="btn btn--ghost" id="export-copy">Скопировать</button>
-        <button type="button" class="btn btn--primary" id="export-download" autofocus>Скачать ${backupFileName()}</button>
+        <button type="button" class="btn btn--primary" id="export-download" autofocus>${window.PTNative ? 'Сохранить файл…' : 'Скачать ' + backupFileName()}</button>
       </div>`, (card) => {
       // во встроенном просмотре (веб-версия) скачивание файлов запрещено — остаётся копирование
       if (window.PT_EMBED) {
@@ -797,6 +797,15 @@
         $('.modal__text', card).textContent += ' В этой веб-версии скачивание недоступно: скопируйте JSON и сохраните его в файл .json.';
       }
       $('#export-download', card).addEventListener('click', () => {
+        // Android-приложение: скачивание через <a download> в WebView не работает —
+        // сохраняем файл и открываем системное меню «Поделиться» (js/native.js)
+        if (window.PTNative) {
+          window.PTNative.saveBackup(backupFileName(), json).then(
+            (shared) => { if (shared) toast('Резервная копия готова'); },
+            () => toast('Не удалось сохранить файл — скопируйте текст и сохраните его вручную.', 'error'),
+          );
+          return;
+        }
         try {
           const blob = new Blob([json], { type: 'application/json' });
           const url = URL.createObjectURL(blob);
