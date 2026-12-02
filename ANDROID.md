@@ -23,7 +23,7 @@
 
 ### Вариант 2: на своём компьютере
 
-Нужны Node.js 22+, JDK 21 и [Android Studio](https://developer.android.com/studio) (Android SDK).
+Нужны Node.js 24+, JDK 21 и [Android Studio](https://developer.android.com/studio) (Android SDK).
 
 ```bash
 npm install
