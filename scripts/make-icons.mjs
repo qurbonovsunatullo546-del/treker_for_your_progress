@@ -31,6 +31,14 @@ const svg = (size, body, bg) => Buffer.from(
 
 const write = (name, buf) => sharp(buf).png().toFile(join(dir, name));
 
+// десктоп (Windows/macOS): скруглённая плитка с полями по сетке иконок macOS
+// (плитка 824 из 1024); electron-builder сам делает из неё .ico и .icns
+mkdirSync(join(root, 'desktop', 'build'), { recursive: true });
+await sharp(svg(1024,
+  `<rect x="100" y="100" width="824" height="824" rx="185" fill="${BG}"/>` + ring(512, 512, 245, 120)))
+  .png().toFile(join(root, 'desktop', 'build', 'icon.png'));
+if (process.argv[2] === 'desktop') { console.log('desktop/build/icon.png готова'); process.exit(0); }
+
 await Promise.all([
   // обычная иконка: кольцо на тёмном фоне
   write('icon-only.png', svg(1024, ring(512, 512, 300, 150), BG)),

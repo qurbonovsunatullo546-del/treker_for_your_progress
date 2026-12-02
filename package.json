@@ -2,14 +2,18 @@
   "name": "personal-progress-tracker",
   "version": "1.0.0",
   "private": true,
-  "description": "Personal Progress Tracker — веб-версия и Android-приложение (Capacitor)",
+  "description": "Personal Progress Tracker — веб-версия, Android (Capacitor) и десктоп (Electron)",
   "scripts": {
-    "build:www": "node scripts/build-www.mjs",
+    "build:www": "node scripts/build-www.mjs android",
+    "build:desktop": "node scripts/build-www.mjs desktop",
     "icons": "node scripts/make-icons.mjs",
     "sync": "npm run build:www && cap sync android",
     "android": "npm run sync && cap open android",
     "apk:debug": "npm run sync && cd android && gradlew assembleDebug",
-    "apk:release": "npm run sync && cd android && gradlew bundleRelease"
+    "apk:release": "npm run sync && cd android && gradlew bundleRelease",
+    "desktop": "npm run build:desktop && npm --prefix desktop start",
+    "dist:win": "npm run build:desktop && npm --prefix desktop run dist:win",
+    "dist:mac": "npm run build:desktop && npm --prefix desktop run dist:mac"
   },
   "dependencies": {
     "@capacitor/android": "^9.0.0",

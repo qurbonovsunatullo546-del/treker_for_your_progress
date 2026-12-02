@@ -1,14 +1,17 @@
-// Собирает www/ — веб-часть Android-приложения (Capacitor webDir).
-// Берёт исходники сайта (index.html, css/, js/) без изменений и:
-//  • заменяет CDN (Google Fonts, jsDelivr) на локальные копии — приложение работает офлайн;
-//  • подключает mobile/mobile.css и mobile/native.js.
-// Запуск: npm run build:www
+// Собирает веб-часть приложений из исходников сайта (index.html, css/, js/):
+//  • android → www/          (Capacitor webDir) + mobile/mobile.css и mobile/native.js;
+//  • desktop → desktop/web/  (Electron).
+// В обоих случаях CDN (Google Fonts, jsDelivr) заменяются на локальные копии — работает офлайн.
+// Запуск: npm run build:www  |  npm run build:desktop
 import { readFileSync, writeFileSync, mkdirSync, rmSync, cpSync, copyFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const out = join(root, 'www');
+const target = process.argv[2] || 'android';
+if (!['android', 'desktop'].includes(target)) throw new Error(`build-www: неизвестная цель ${target}`);
+const isAndroid = target === 'android';
+const out = isAndroid ? join(root, 'www') : join(root, 'desktop', 'web');
 const nm = join(root, 'node_modules');
 
 rmSync(out, { recursive: true, force: true });
@@ -16,8 +19,10 @@ mkdirSync(join(out, 'vendor', 'fonts'), { recursive: true });
 
 cpSync(join(root, 'css'), join(out, 'css'), { recursive: true });
 cpSync(join(root, 'js'), join(out, 'js'), { recursive: true });
-copyFileSync(join(root, 'mobile', 'mobile.css'), join(out, 'css', 'mobile.css'));
-copyFileSync(join(root, 'mobile', 'native.js'), join(out, 'js', 'native.js'));
+if (isAndroid) {
+  copyFileSync(join(root, 'mobile', 'mobile.css'), join(out, 'css', 'mobile.css'));
+  copyFileSync(join(root, 'mobile', 'native.js'), join(out, 'js', 'native.js'));
+}
 copyFileSync(join(nm, 'chart.js', 'dist', 'chart.umd.js'), join(out, 'vendor', 'chart.umd.js'));
 
 // ---------- Шрифты: только нужные начертания и подмножества (латиница + кириллица) ----------
@@ -51,13 +56,21 @@ const replace = (re, to, what) => {
 replace(/[ \t]*<link rel="preconnect"[^>]*>\r?\n/g, '', 'preconnect');
 replace(/<link rel="stylesheet" href="https:\/\/fonts\.googleapis\.com[^>]*>/,
   '<link rel="stylesheet" href="vendor/fonts/fonts.css">', 'Google Fonts');
-replace(/(<link rel="stylesheet" href="css\/style\.css">)/,
-  '$1\n  <link rel="stylesheet" href="css/mobile.css">', 'css/style.css');
-replace(/<script src="https:\/\/cdn\.jsdelivr\.net\/npm\/chart\.js[^"]*"><\/script>/,
-  '<script src="vendor/chart.umd.js"></script>\n  <script src="js/native.js"></script>', 'Chart.js CDN');
-// отключаем масштабирование жестом — в приложении оно только мешает
-replace(/content="width=device-width,initial-scale=1,viewport-fit=cover"/,
-  'content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"', 'viewport');
+if (isAndroid) {
+  replace(/(<link rel="stylesheet" href="css\/style\.css">)/,
+    '$1\n  <link rel="stylesheet" href="css/mobile.css">', 'css/style.css');
+  replace(/<script src="https:\/\/cdn\.jsdelivr\.net\/npm\/chart\.js[^"]*"><\/script>/,
+    '<script src="vendor/chart.umd.js"></script>\n  <script src="js/native.js"></script>', 'Chart.js CDN');
+  // отключаем масштабирование жестом — в приложении оно только мешает
+  replace(/content="width=device-width,initial-scale=1,viewport-fit=cover"/,
+    'content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"', 'viewport');
+} else {
+  replace(/<script src="https:\/\/cdn\.jsdelivr\.net\/npm\/chart\.js[^"]*"><\/script>/,
+    '<script src="vendor/chart.umd.js"></script>', 'Chart.js CDN');
+  replace(/Данные хранятся только в этом браузере \(LocalStorage\)\./,
+    'Данные хранятся только на этом компьютере.', 'текст в подвале');
+  replace(/<title>[^<]*<\/title>/, '<title>Progress</title>', 'title');
+}
 writeFileSync(join(out, 'index.html'), html);
 
-console.log('www/ собрана');
+console.log(`${isAndroid ? 'www' : 'desktop/web'}/ собрана`);

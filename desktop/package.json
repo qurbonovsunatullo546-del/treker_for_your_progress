@@ -1,0 +1,60 @@
+{
+  "name": "progress-desktop",
+  "productName": "Progress",
+  "version": "1.0.0",
+  "description": "Personal Progress Tracker — десктопное приложение",
+  "author": "Qurbonov Sunatullo",
+  "private": true,
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist:win": "electron-builder --win --publish never",
+    "dist:mac": "electron-builder --mac --publish never"
+  },
+  "devDependencies": {
+    "electron": "^45.6.0",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "com.progresstracker.desktop",
+    "productName": "Progress",
+    "copyright": "© Qurbonov Sunatullo",
+    "files": [
+      "main.js",
+      "web/**/*"
+    ],
+    "directories": {
+      "buildResources": "build",
+      "output": "dist"
+    },
+    "artifactName": "Progress-${version}-${os}-${arch}.${ext}",
+    "win": {
+      "target": [
+        { "target": "nsis", "arch": ["x64"] },
+        { "target": "portable", "arch": ["x64"] }
+      ]
+    },
+    "portable": {
+      "artifactName": "Progress-${version}-portable.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "perMachine": false,
+      "createDesktopShortcut": true,
+      "shortcutName": "Progress"
+    },
+    "mac": {
+      "category": "public.app-category.productivity",
+      "target": [
+        { "target": "dmg", "arch": ["universal"] },
+        { "target": "zip", "arch": ["universal"] }
+      ],
+      "identity": "-",
+      "darkModeSupport": true
+    },
+    "dmg": {
+      "title": "Progress"
+    }
+  }
+}

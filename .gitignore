@@ -9,3 +9,5 @@ android/app/release/
 *.keystore
 *.jks
 keystore.properties
+desktop/web/
+desktop/dist/

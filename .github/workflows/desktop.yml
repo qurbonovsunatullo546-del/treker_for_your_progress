@@ -1,0 +1,56 @@
+# Собирает десктопное приложение для Windows и macOS.
+# Скачать: вкладка Actions → Desktop → последний запуск → Artifacts
+#   progress-windows — установщик (.exe) и portable-версия
+#   progress-macos   — .dmg и .zip (универсальная сборка: Intel и Apple Silicon)
+name: Desktop
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            target: win
+            artifact: progress-windows
+            files: |
+              desktop/dist/*.exe
+          - os: macos-latest
+            target: mac
+            artifact: progress-macos
+            files: |
+              desktop/dist/*.dmg
+              desktop/dist/*.zip
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            desktop/package-lock.json
+
+      - name: Установка зависимостей
+        run: |
+          npm ci
+          npm ci --prefix desktop
+
+      - name: Сборка
+        run: npm run dist:${{ matrix.target }}
+        env:
+          # без сертификата Apple — подпись ad-hoc (см. DESKTOP.md)
+          CSC_IDENTITY_AUTO_DISCOVERY: false
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact }}
+          path: ${{ matrix.files }}
+          if-no-files-found: error
